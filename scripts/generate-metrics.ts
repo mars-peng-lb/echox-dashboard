@@ -1,28 +1,44 @@
 import fs from "node:fs/promises"
 import path from "node:path"
+import { collectFromGitHub } from "@/github"
+import type { CollectedGitHubData } from "@/github/types"
+import { buildSnapshot } from "@/cli/buildSnapshot"
+import { parseCliOptions, splitRepo } from "@/cli/options"
+import { writeSnapshot } from "@/cli/writeSnapshot"
 
-const args = process.argv.slice(2)
-const fixtureFlagIndex = args.indexOf("--fixture")
-const outFlagIndex = args.indexOf("--out")
+async function verifyGhAuth() {
+  const { execFile } = await import("node:child_process")
+  return new Promise<void>((resolve, reject) => {
+    execFile("gh", ["auth", "status", "--hostname", "github.com"], { encoding: "utf8" }, (error) => {
+      if (error) {
+        reject(new Error("GitHub CLI is not authenticated. Run `gh auth login` and try again."))
+      } else {
+        resolve()
+      }
+    })
+  })
+}
 
-const fixturePath =
-  fixtureFlagIndex !== -1 ? args[fixtureFlagIndex + 1] : undefined
-const outPath = outFlagIndex !== -1 ? args[outFlagIndex + 1] : undefined
+async function loadFixture(fixturePath: string): Promise<CollectedGitHubData> {
+  const raw = await fs.readFile(path.resolve(fixturePath), "utf8")
+  return JSON.parse(raw) as CollectedGitHubData
+}
 
 async function main() {
-  const sourceFile = fixturePath ?? "test/fixtures/sample-github.json"
-  const raw = await fs.readFile(path.resolve(sourceFile), "utf8")
-  const data = JSON.parse(raw)
+  const options = parseCliOptions(process.argv)
 
-  const output = JSON.stringify(data, null, 2)
-
-  if (outPath) {
-    await fs.mkdir(path.dirname(path.resolve(outPath)), { recursive: true })
-    await fs.writeFile(path.resolve(outPath), output)
-    console.log(`Wrote ${outPath}`)
+  let data: CollectedGitHubData
+  if (options.fixture) {
+    data = await loadFixture(options.fixture)
   } else {
-    console.log(output)
+    await verifyGhAuth()
+    const { owner, repo } = splitRepo(options.repo)
+    data = await collectFromGitHub({ owner, repo })
   }
+
+  const snapshot = buildSnapshot(options.repo, data)
+  await writeSnapshot(options.out, snapshot)
+  console.log(`Wrote ${options.out}`)
 }
 
 main().catch((error) => {

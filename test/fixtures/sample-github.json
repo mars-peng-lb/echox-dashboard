@@ -1,55 +1,107 @@
 {
   "features": [
     {
-      "id": "auth-flow",
-      "key": "AUTH-101",
+      "number": 101,
       "title": "Authentication flow",
-      "owner": "@alice",
-      "status": "completed",
-      "startedAt": "2026-05-01",
-      "completedAt": "2026-05-08",
-      "tasks": [
-        { "id": "AUTH-102", "title": "Login UI", "status": "completed", "owner": "@alice" },
-        { "id": "AUTH-103", "title": "OAuth integration", "status": "completed", "owner": "@alice" }
-      ]
+      "body": "",
+      "state": "closed",
+      "labels": [{ "name": "feature" }],
+      "assignees": [{ "login": "alice" }]
     },
     {
-      "id": "onboarding",
-      "key": "ONB-201",
+      "number": 201,
       "title": "User onboarding",
-      "owner": "@bob",
-      "status": "in_progress",
-      "startedAt": "2026-06-01",
-      "completedAt": null,
-      "tasks": [
-        { "id": "ONB-202", "title": "Welcome email", "status": "completed", "owner": "@bob" },
-        { "id": "ONB-203", "title": "Tutorial modal", "status": "in_progress", "owner": "@cathy" }
-      ]
+      "body": "",
+      "state": "open",
+      "labels": [{ "name": "feature" }, { "name": "in-progress" }],
+      "assignees": [{ "login": "bob" }]
     },
     {
-      "id": "payments",
-      "key": "PAY-301",
+      "number": 301,
       "title": "Payments integration",
-      "owner": "@bob",
-      "status": "blocked",
-      "startedAt": "2026-06-10",
-      "completedAt": null,
-      "tasks": [
-        { "id": "PAY-302", "title": "Stripe checkout", "status": "blocked", "owner": "@bob" },
-        { "id": "PAY-303", "title": "Invoice generator", "status": "in_progress", "owner": "@bob" }
-      ]
+      "body": "",
+      "state": "open",
+      "labels": [{ "name": "feature" }, { "name": "blocked" }],
+      "assignees": [{ "login": "bob" }]
     }
   ],
   "tasks": [
     {
-      "id": "MISC-001",
-      "key": "MISC-001",
+      "number": 102,
+      "title": "Login UI",
+      "body": "",
+      "state": "closed",
+      "labels": [{ "name": "task" }, { "name": "planned" }],
+      "assignees": [{ "login": "alice" }],
+      "parentFeatureNumber": 101
+    },
+    {
+      "number": 103,
+      "title": "OAuth integration",
+      "body": "",
+      "state": "closed",
+      "labels": [{ "name": "task" }, { "name": "planned" }],
+      "assignees": [{ "login": "alice" }],
+      "parentFeatureNumber": 101
+    },
+    {
+      "number": 202,
+      "title": "Welcome email",
+      "body": "",
+      "state": "closed",
+      "labels": [{ "name": "task" }, { "name": "planned" }],
+      "assignees": [{ "login": "bob" }],
+      "parentFeatureNumber": 201
+    },
+    {
+      "number": 203,
+      "title": "Tutorial modal",
+      "body": "",
+      "state": "open",
+      "labels": [{ "name": "task" }, { "name": "planned" }],
+      "assignees": [{ "login": "cathy" }],
+      "parentFeatureNumber": 201
+    },
+    {
+      "number": 302,
+      "title": "Stripe checkout",
+      "body": "",
+      "state": "open",
+      "labels": [{ "name": "task" }, { "name": "planned" }],
+      "assignees": [{ "login": "bob" }],
+      "parentFeatureNumber": 301
+    },
+    {
+      "number": 303,
+      "title": "Invoice generator",
+      "body": "",
+      "state": "open",
+      "labels": [{ "name": "task" }, { "name": "planned" }],
+      "assignees": [{ "login": "bob" }],
+      "parentFeatureNumber": 301
+    },
+    {
+      "number": 401,
       "title": "Refactor caching layer",
-      "owner": null,
-      "status": "in_progress",
-      "startedAt": "2026-06-15",
-      "completedAt": null,
-      "parentFeature": null
+      "body": "",
+      "state": "open",
+      "labels": [{ "name": "task" }],
+      "assignees": []
     }
+  ],
+  "taskComments": {
+    "102": [{ "id": 1, "body": "**Commit:** abc102", "createdAt": "2026-05-05T10:00:00Z", "author": { "login": "alice" } }],
+    "103": [{ "id": 2, "body": "**Commit:** abc103", "createdAt": "2026-05-06T10:00:00Z", "author": { "login": "alice" } }],
+    "202": [{ "id": 3, "body": "**Commit:** abc202", "createdAt": "2026-06-02T10:00:00Z", "author": { "login": "bob" } }]
+  },
+  "taskTimeline": {},
+  "blockedHistoryAvailable": false,
+  "commitAuthors": {
+    "abc102": { "login": "alice", "name": "Alice Smith", "email": "alice@example.com" },
+    "abc103": { "login": "alice", "name": "Alice Smith", "email": "alice@example.com" },
+    "abc202": { "login": "bob", "name": "Bob Builder", "email": "bob@example.com" }
+  },
+  "warnings": [
+    "Timeline unavailable for one or more issues"
   ]
 }

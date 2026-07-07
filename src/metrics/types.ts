@@ -94,3 +94,13 @@ export type RdMetrics = {
   blockedRateUnavailable: boolean
   cleanDeliveryRate?: number
 }
+
+export type MetricsSnapshot = {
+  schemaVersion: number
+  generatedAt: string
+  sourceRepo: string
+  warnings: string[]
+  blockedHistoryAvailable: boolean
+  features: NormalizedFeature[]
+  byRd: RdMetrics[]
+}
