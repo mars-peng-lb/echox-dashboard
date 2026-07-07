@@ -4,16 +4,22 @@ export interface CliOptions {
   fixture?: string
 }
 
+function nextValue(args: string[], flag: string): string | undefined {
+  const index = args.indexOf(flag)
+  if (index === -1) return undefined
+  const value = args[index + 1]
+  if (value === undefined || value.startsWith("--")) {
+    throw new Error(`Missing required value for ${flag}`)
+  }
+  return value
+}
+
 export function parseCliOptions(argv: string[]): CliOptions {
   const args = argv.slice(2)
 
-  const repoIndex = args.indexOf("--repo")
-  const outIndex = args.indexOf("--out")
-  const fixtureIndex = args.indexOf("--fixture")
-
-  const repo = repoIndex !== -1 ? args[repoIndex + 1] : undefined
-  const out = outIndex !== -1 ? args[outIndex + 1] : "public/metrics.json"
-  const fixture = fixtureIndex !== -1 ? args[fixtureIndex + 1] : undefined
+  const repo = nextValue(args, "--repo")
+  const out = nextValue(args, "--out") ?? "public/metrics.json"
+  const fixture = nextValue(args, "--fixture")
 
   if (!repo && !fixture) {
     throw new Error("Missing required option: --repo owner/repo (or use --fixture for fixture mode)")

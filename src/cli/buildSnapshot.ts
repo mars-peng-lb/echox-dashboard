@@ -8,10 +8,11 @@ function ghIssueToRawFeature(issue: GitHubIssue): RawFeature {
   return {
     issueNumber: issue.number,
     title: issue.title,
-    url: `https://github.com/placeholder`,
+    url: issue.url,
     state: issue.state === "closed" ? "closed" : "open",
     labels: issue.labels.map((label) => label.name),
-    createdAt: new Date().toISOString(),
+    createdAt: issue.createdAt,
+    closedAt: issue.closedAt,
   }
 }
 
@@ -23,10 +24,11 @@ function ghIssueToRawTask(issue: GitHubIssue & { parentFeatureNumber?: number })
     issueNumber: issue.number,
     featureIssueNumber: issue.parentFeatureNumber,
     title: issue.title,
-    url: `https://github.com/placeholder`,
+    url: issue.url,
     state: issue.state === "closed" ? "closed" : "open",
     labels: issue.labels.map((label) => label.name),
-    createdAt: new Date().toISOString(),
+    createdAt: issue.createdAt,
+    closedAt: issue.closedAt,
   }
 }
 
@@ -99,13 +101,21 @@ export function buildSnapshot(
     )
   }
 
-  const unresolvedOwners = normalizedFeatures
+  const unresolvedFeatureOwners = normalizedFeatures
     .filter((feature) => feature.owner === "unknown")
     .map((feature) => feature.issueNumber)
+  const unresolvedTaskOwners = normalizedFeatures
+    .flatMap((feature) => feature.tasks.filter((task) => task.owner === "unknown"))
+    .map((task) => ({ feature: task.featureIssueNumber, task: task.issueNumber }))
 
   const warnings = [...data.warnings]
-  if (unresolvedOwners.length > 0) {
-    warnings.push(`Unresolved owners for features: ${unresolvedOwners.join(", ")}`)
+  if (unresolvedFeatureOwners.length > 0) {
+    warnings.push(`Unresolved owners for features: ${unresolvedFeatureOwners.join(", ")}`)
+  }
+  if (unresolvedTaskOwners.length > 0) {
+    warnings.push(
+      `Unresolved owners for tasks: ${unresolvedTaskOwners.map((t) => `#${t.task}`).join(", ")}`
+    )
   }
 
   return {

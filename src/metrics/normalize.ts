@@ -25,18 +25,6 @@ function resolveAuthor(sha: string, authors: Record<string, RawCommitAuthor>): s
   return author.login || author.name || undefined
 }
 
-function resolveTaskOwner(
-  _task: RawTask,
-  comments: RawComment[],
-  authors: Record<string, RawCommitAuthor>
-): string {
-  const sha = findTaskCommitSha(comments)
-  if (!sha) return "unknown"
-  const author = resolveAuthor(sha, authors)
-  if (!author) return "unknown"
-  return author
-}
-
 function detectWasBlocked(events: RawTimelineEvent[]): boolean {
   return events.some(
     (event) => event.event === "labeled" && event.label?.name === "blocked"
@@ -53,7 +41,7 @@ export function normalizeTask(
   const origin = classifyTaskOrigin(task.labels)
   const commitSha = findTaskCommitSha(comments)
   const author = commitSha ? resolveAuthor(commitSha, authors) : undefined
-  const owner = (author && commitSha && commitSha !== "none") ? author : resolveTaskOwner(task, comments, authors)
+  const owner = author ?? "unknown"
   const sweptOrUnreported = task.state === "closed" && !commitSha
   const cycleTimeHours = hoursBetween(task.createdAt, task.closedAt)
   const wasBlocked = blockedHistoryAvailable && detectWasBlocked(timeline)

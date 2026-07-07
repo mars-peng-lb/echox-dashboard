@@ -36,9 +36,8 @@ export async function collectFromGitHub({
 
   const [taskComments, { items: taskTimeline, available: blockedHistoryAvailable, warnings: timelineWarnings }] =
     await Promise.all([
-      collectComments(owner, repo, tasksWithParent.map((task) => task.number), runner).catch((error) => {
-        warnings.push(`Unable to collect task comments: ${formatError(error)}`)
-        return {}
+      collectComments(owner, repo, tasksWithParent.map((task) => task.number), runner, (number, error) => {
+        warnings.push(`Unable to collect comments for issue #${number}: ${formatError(error)}`)
       }),
       collectTimeline(owner, repo, tasksWithParent.map((task) => task.number), runner),
     ])

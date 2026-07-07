@@ -1,5 +1,3 @@
-export type RawLabel = { name: string }
-
 export type RawFeature = {
   issueNumber: number
   title: string

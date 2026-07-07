@@ -27,6 +27,14 @@ describe("parseCliOptions", () => {
   it("rejects invalid repo format", () => {
     expect(() => parseCliOptions(["node", "script", "--repo", "invalid"])).toThrow("Invalid --repo format")
   })
+
+  it.each([
+    ["--out", ["--repo", "owner/repo", "--out"]],
+    ["--repo", ["--repo", "--out", "out.json"]],
+    ["--fixture", ["--fixture", "--out", "out.json"]],
+  ])("rejects missing value for %s", (_flag, argv) => {
+    expect(() => parseCliOptions(["node", "script", ...argv])).toThrow("Missing required value")
+  })
 })
 
 describe("splitRepo", () => {

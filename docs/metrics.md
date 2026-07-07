@@ -34,29 +34,32 @@ The elapsed calendar time from when the task issue was created to when it was cl
 
 ### Throughput
 
-- **Features shipped**: count of closed parent issues.
-- **Tasks completed**: count of closed task issues.
-- **Tasks by RD**: count of closed tasks grouped by inferred owner.
+- **Features shipped**: count of parent issues with status `completed`.
+- **Tasks completed**: count of closed task issues owned by the RD.
+- **Tasks by RD**: count of tasks (open or closed) grouped by inferred owner.
 
 ### Blocked rate
 
-`timeSpentBlocked / totalActiveTime`
+`blockedTasks / completedOwnedTasks`
 
-The proportion of active cycle time a task spent with a blocked label, based on timeline `labeled`/`unlabeled` events. If the GitHub timeline data does not include these events, blocked rate is marked unavailable in the snapshot and should not be reported.
+The proportion of completed tasks owned by the RD that were ever labeled `blocked`, based on timeline `labeled` events. If the GitHub timeline data is unavailable, blocked rate is marked unavailable in the snapshot and should not be reported.
 
-### Rework rate
+### Rework
 
-Derived from task reopen events and repeated closed states in the issue timeline. A task that transitions from closed back to open counts as rework.
+Tasks labeled `follow-up` are counted as rework instances. The follow-up ratio is `followUpTasks / (followUpTasks + plannedTasks)` for tasks owned by the RD.
+
+### Clean delivery rate
+
+The proportion of completed features owned by the RD that have zero follow-ups, zero blocked tasks, and zero swept/unreported tasks. If blocked history is unavailable, the rate is marked unavailable.
 
 ### Ownership
 
 Each task is attributed to an RD by inspecting:
 
-1. The task issue body for an `Owner:` or `@username` line
-2. The author of the final commit that closed or resolved the task
-3. The most frequent commit author among commits linked to the task
+1. The most recent task comment that contains a `**Commit:** <sha>` line.
+2. The author (`login` or `name`) of that commit, looked up via the GitHub API.
 
-An `unknown` owner appears when the commit SHA or author cannot be resolved.
+If no commit line is found, the commit SHA cannot be parsed, or the commit author cannot be resolved, the task owner is `unknown`. Feature ownership is inferred from task owners using a 70% threshold: if a single RD owns at least 70% of the feature's non-swept tasks, the feature is attributed to that RD; otherwise it is `shared`.
 
 ## Caveats
 
@@ -65,7 +68,7 @@ An `unknown` owner appears when the commit SHA or author cannot be resolved.
 - **Feature lead time** uses GitHub parent issue `created_at`/`closed_at` timestamps and inherits the same timestamp caveats as task cycle time.
 - **Blocked rate** is historical only when `labeled`/`unlabeled` timeline events are available. The collector explicitly reports whether this data is available. Do not treat blocked rate as truth when the collector marked it unavailable.
 - **Swept/closed task issues without reports** reduce confidence and should not count as clean delivery. A task closed without a worker report, diff, or linked commit is a data-quality signal, not a delivery signal.
-- **Unknown owners** occur when the commit SHA or author cannot be resolved. This often means the repository was force-pushed, the commit is no longer reachable, or the `Owner:` metadata was missing.
+- **Unknown owners** occur when the commit SHA or author cannot be resolved. This often means the repository was force-pushed, the commit is no longer reachable, or the `**Commit:**` report line was missing.
 - Metrics are only as good as the underlying GitHub data. Inconsistent labels, missing task lists, and unlinked commits all degrade accuracy.
 
 ## Non-goals

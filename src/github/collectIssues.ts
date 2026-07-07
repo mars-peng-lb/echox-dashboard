@@ -16,7 +16,7 @@ export async function listFeatureIssues(
     "--state",
     "all",
     "--json",
-    "number,title,body,state,labels,assignees",
+    "number,title,url,body,state,labels,assignees,createdAt,closedAt",
   ])) as GitHubIssue[]
 }
 
@@ -35,7 +35,7 @@ export async function listTaskIssues(
     "--state",
     "all",
     "--json",
-    "number,title,body,state,labels,assignees",
+    "number,title,url,body,state,labels,assignees,createdAt,closedAt",
   ])) as GitHubIssue[]
 }
 

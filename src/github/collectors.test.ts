@@ -29,7 +29,7 @@ const featureListArgs = [
   "--state",
   "all",
   "--json",
-  "number,title,body,state,labels,assignees",
+  "number,title,url,body,state,labels,assignees,createdAt,closedAt",
 ]
 
 const taskListArgs = [
@@ -42,7 +42,7 @@ const taskListArgs = [
   "--state",
   "all",
   "--json",
-  "number,title,body,state,labels,assignees",
+  "number,title,url,body,state,labels,assignees,createdAt,closedAt",
 ]
 
 const featureIssue = {
@@ -218,6 +218,33 @@ describe("collectFromGitHub", () => {
       name: "Bob Builder",
       email: "bob@example.com",
     })
+  })
+
+  it("warns but keeps other task comments when one task comment fetch fails", async () => {
+    const responses: Record<string, unknown> = {
+      [featureListArgs.join(" ")]: [{ ...featureIssue, number: 10 }],
+      [taskListArgs.join(" ")]: [
+        { ...taskIssue, number: 20 },
+        { ...taskIssue, number: 21, title: "Task B" },
+      ],
+      "issue view 10 --repo owner/repo --json subIssues,parent,subIssuesSummary": {
+        subIssues: [{ number: 20 }, { number: 21 }],
+      },
+      "issue view 20 --repo owner/repo --json comments": new Error("not found"),
+      "issue view 21 --repo owner/repo --json comments": { comments: [{ id: 1, body: "OK", createdAt: "2026-05-01T00:00:00Z" }] },
+      "issue view 20 --repo owner/repo --json timelineItems": { timelineItems: [] },
+      "issue view 21 --repo owner/repo --json timelineItems": { timelineItems: [] },
+    }
+
+    const data = await collectFromGitHub({
+      owner: "owner",
+      repo: "repo",
+      runner: makeFakeRunner(responses),
+    })
+
+    expect(data.taskComments[20]).toEqual([])
+    expect(data.taskComments[21]).toEqual([{ id: 1, body: "OK", createdAt: "2026-05-01T00:00:00Z" }])
+    expect(data.warnings.some((w) => w.includes("comments") && w.includes("#20"))).toBe(true)
   })
 
   it("returns partial data with warnings instead of failing when a lookup fails", async () => {

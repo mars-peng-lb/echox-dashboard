@@ -9,10 +9,13 @@ export interface Assignee {
 export interface GitHubIssue {
   number: number
   title: string
+  url: string
   body: string
   state: string
   labels: Label[]
   assignees: Assignee[]
+  createdAt: string
+  closedAt?: string
 }
 
 export interface Comment {

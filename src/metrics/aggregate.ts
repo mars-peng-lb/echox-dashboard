@@ -1,12 +1,6 @@
 import { averageHours } from "./durations"
 import type { NormalizedFeature, RdMetrics } from "./types"
 
-function tasksOwnedBy(features: NormalizedFeature[], rd: string): NormalizedFeature["tasks"][number][] {
-  return features.flatMap((feature) =>
-    feature.tasks.filter((task) => task.owner === rd && !task.sweptOrUnreported)
-  )
-}
-
 export function aggregateMetricsByRd(features: NormalizedFeature[]): RdMetrics[] {
   const rdSet = new Set<string>()
   for (const feature of features) {
@@ -26,7 +20,9 @@ export function aggregateMetricsByRd(features: NormalizedFeature[]): RdMetrics[]
       const sharedFeatures = features.filter(
         (feature) => feature.owner === "shared" && feature.tasks.some((task) => task.owner === rd)
       )
-      const ownedTasks = tasksOwnedBy(features, rd)
+      const ownedTasks = features.flatMap((feature) =>
+        feature.tasks.filter((task) => task.owner === rd && !task.sweptOrUnreported)
+      )
 
       const allRdsFeatures = features.filter(
         (feature) => feature.owner === rd || feature.tasks.some((task) => task.owner === rd)
